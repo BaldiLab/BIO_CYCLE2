@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+results/
+*.f64
+*.partial
+benchmark/work/
+benchmark/data/test_sets/
+recipe_test/work/
+recipe_test/models/
+recipe_test/smoke/

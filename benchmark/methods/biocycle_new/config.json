@@ -1,0 +1,75 @@
+{
+  "description": "New BioCycle, new generator only: flatten_pool p-value classifier and period-only network (see \"architecture\"), trained on the new Python generator without extra noise, 500 curves x 10,000 updates (scheme new_generator_no_noise_b500_gapC: p-value network with missing-time-point augmentation C; 'steps' there overrides training.steps, which is the length of the training stream). Classifier recipe follows Luoyuan's delivered runs; period recipe follows her Sherpa flatten_pool recipe. Test sets use a different seed (9001) from training (2739 classifier, 3739 period) and are checked for overlap.",
+  "schemes": {
+    "new_generator_no_noise_b500_gapC": {
+      "generator": "new",
+      "noise_lambda": 0.0,
+      "steps": 10000,
+      "gap_max_fraction": 0.3,
+      "gap_bound_inclusive": true,
+      "gap_normalization": "observed",
+      "gap_networks": [
+        "classifier"
+      ],
+      "note": "main model since 2026-11-23 (user decision): as new_generator_no_noise_50k_gapC (method C gaps for the p-value network, no extra noise) but 500 curves per update and 10,000 updates (same 5 passes over the 1,000,000-curve stream), learning rate x sqrt(5), per-update decay rescaled to decay^5; both networks. Same results within ~.001-.003 (synthetic and labels; 1h x 48 about .006 lower AUC on the labels), about 2.6x faster on GPU (missing_diag/batch, missing_diag/labelcheck). Previous scheme archived in ../../../benchmark_archive_20261119/biocycle_new_before_b500_20261123/.",
+      "batch": 500,
+      "lr_mult": 2.23606797749979
+    },
+    "r005_s1": {
+      "generator": "r005",
+      "note": "benchmark network and training recipe (as new_generator_no_noise_b500_gapC: FlattenPoolClassifier, 10,000 updates of 500 curves, Adam lr 1e-3*sqrt(5), decay 0.99996^5, dropout 0, gap method C) on the recipe-test R005 training data, seed 1: 5,000,000 curves seen once (50% periodic / 50% aperiodic); generator ../recipe_test/scripts/gen2.py = the benchmark generator with the linear and exactly-flat aperiodic types removed, a near-flat aperiodic type (slope ~ U(-0.05, 0.05) per hour) and an eighth periodic type (cosine2) added. Period network: the periodic half (250 curves) of the same batches, Huber(1 h), dropout 0.05, lr 5.705e-4*sqrt(2.5), decay 0.9999972118^2.5, gap method C. Trained with scripts/train_biocycle_r005.sh (calls ../recipe_test/scripts/data.py and train.py; seeds rt.seeds(1)); models copied to models/r005_s1/. Test sets unchanged (data/test_sets, benchmark generator).",
+      "training_code": "../recipe_test/scripts/{gen2.py,data.py,train.py,rt.py}; wrapper scripts/train_biocycle_r005.sh"
+    }
+  },
+  "training": {
+    "steps": 10000,
+    "batch_size": 100,
+    "periodic_per_batch": 50,
+    "pool_size": 100000,
+    "steps_per_pool": 1000,
+    "generator_seed": 2739,
+    "sampler_seed": 5830,
+    "python_random_seed": 2739,
+    "initialization_seed": 2738,
+    "mask_seed": 2740,
+    "noise_seed": 4740,
+    "max_missing_fraction": 0.2,
+    "loss": "MSE",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "learning_rate_decay_per_update": 0.99996,
+    "steps_note": "length of the training stream (10,000 batches); the scheme's 'steps' (50,000) is the number of updates"
+  },
+  "test_sets": {
+    "generator_seed": 9001,
+    "periodic": 5000,
+    "aperiodic": 5000,
+    "missing": {
+      "seed": 9101,
+      "fraction": 0.1,
+      "rule": "per curve remove ceil(fraction * n) distinct time points, chosen uniformly (since 2026-11-22; before: max(1, round(fraction * n))). Kousha's labels: balanced gap patterns, scripts/make_missing_patterns.py"
+    }
+  },
+  "period_range_hours": [
+    20,
+    28
+  ],
+  "period_training": {
+    "generator_seed": 3739,
+    "sampler_seed": 6830,
+    "note": "periodic curves only, 100 per batch from pools of 100,000; seeds, augmentation (scheme noise, constant_safe, missing masks) as 'training'; learning rate, decay, dropout and loss from Luoyuan's Sherpa recipe (flatten_pool); period clipped to period_range_hours at use",
+    "learning_rate": 0.000570526740573499,
+    "learning_rate_decay_per_update": 0.9999972118216397,
+    "dropout": 0.05,
+    "loss": "Huber(delta=1 h) on the period"
+  },
+  "architecture": {
+    "classifier": "FlattenPoolClassifier (src/model.py): flatten_pool trunk + Linear(64,1) + sigmoid; training recipe unchanged (\"training\"), dropout 0",
+    "period": "FlattenPoolPeriod (src/model.py): flatten_pool trunk + Linear(64,1) = period only (manuscript output layer); recipe \"period_training\"",
+    "phase_amplitude": "phase = argmax_phi sum_t ybar_t cos(2 pi t / p - phi) on the mean-centred observed values (manuscript); amplitude = BioCycle.py calculate_amplitudes",
+    "source": "Luoyuan's flatten_pool, /home/luoyuaz1/codebase/BIO_CYCLE_2/runs/sherpa-best-models-review-20261119-909fea93",
+    "changed": "2026-11-19; the previous SmallTransformer networks and the old-generator scheme are in ../../../benchmark_archive_20261119/"
+  },
+  "main_scheme": "r005_s1",
+  "main_scheme_note": "2026-11-30 (user): the benchmark main BC2 = r005_s1. Scripts read main_scheme; other schemes in \"schemes\" are kept for reference / retraining (new_generator_no_noise_b500_gapC = main until 2026-11-30; sherpa793_s1 = Sherpa trial 793, tried 2026-11-29)."
+}

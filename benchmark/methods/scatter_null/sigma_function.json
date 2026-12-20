@@ -1,0 +1,27 @@
+{
+ "coef": [
+  2.051383009678401,
+  -0.9297057307328999,
+  -1.3854473089904642,
+  0.9297431882788454
+ ],
+ "form": "log sigma = a + b log T + c log R + d log T log R  (T = time points, R = mean replicates per time point)",
+ "n_layouts": 36,
+ "median_abs_rel_err": 0.2406066013025675,
+ "source": "scatter_null/scripts/fit_sigma.py (2026-11-28): per sampling design (CircadiOmics datasets with the same replicate layout pooled; 386 datasets, 36 designs), two-gamma mixture of beta (statistic as BioCycle.py): P(beta|H1) = gamma fitted to core-clock genes (fixed 10%), P(beta|H0) = gamma fitted by EM to the rest; sigma_n = value whose simulated beta (means N(0,1), replicates mean + N(0, sigma_n)) is closest to P(beta|H0) (KS distance); then this weighted fit over designs.",
+ "limits": {
+  "T": [
+   4,
+   24
+  ],
+  "R": [
+   1.0833333333333333,
+   6.8
+  ],
+  "sigma": [
+   0.2122,
+   2.7222
+  ],
+  "note": "2026-12-04 (user): the formula is evaluated with T and R clamped to the range of the 36 fitted layouts (scatter_null/work/fit/sigma_C_per_layout.tsv, v0), and its result clamped to the range of their fitted sigma. Outside that range the formula extrapolates (e.g. T=12, R=27 gave 16.3)."
+ }
+}

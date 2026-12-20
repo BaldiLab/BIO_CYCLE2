@@ -1,0 +1,13 @@
+grid	times_hours	label	source_grid
+u16a_0-23	0,1,3,5,7,9,10,11,12,13,15,17,19,21,22,23	16 pts A, 0-23 h	uneven_within_24h
+u16b_0-23	0,2,3,4,6,8,9,11,12,14,15,17,18,20,21,23	16 pts B, 0-23 h	uneven_within_24h
+u15_0-23	0,2,3,4,6,8,9,11,12,14,17,18,20,21,23	15 pts, 0-23 h	uneven_within_24h
+u8_0-24	0,2,4,8,12,16,20,24	8 pts, 0-24 h	uneven_within_24h
+u6_0-24	0,3,6,12,18,24	6 pts, 0-24 h	uneven_within_24h
+u4_0-24	0,6,12,24	4 pts, 0-24 h	uneven_within_24h
+u4_0-22	0,6,14,22	4 pts, 0-22 h	uneven_within_24h
+u5_0-11	0,6,7,8,11	5 pts, 0-11 h	uneven_within_24h
+u4_0-8	0,2,4,8	4 pts, 0-8 h	uneven_within_24h
+u11_0-44	0,4,8,12,16,20,24,32,36,40,44	11 pts, 0-44 h	uneven_within_48h
+u6b_0-24	0,5,9,14,19,24	6 pts B, 0-24 h (synthetic only)	
+u9_0-43	0,4,8,13,20,24,30,36,43	9 pts, 0-43 h (synthetic only)	
