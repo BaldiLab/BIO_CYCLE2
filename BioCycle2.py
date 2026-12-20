@@ -28,8 +28,10 @@ MODEL_DIRS = [ROOT / "benchmark" / "methods" / "biocycle_new" / "models" / "r005
 def read_table(fname):
     """IDs, sampling times and one [genes, replicates] array per time (NaN = missing). The first number in a column
     name is its sampling time."""
-    df = pd.read_csv(fname, sep="\t", dtype=str, keep_default_na=False)
-    found = [re.search(r"^[^0-9]*([0-9]+(\.[0-9]+)?)", name) for name in df.columns[1:]]
+    # header=None: pandas would rename repeated column names (0, 0 -> 0, 0.1), which changes their sampling times
+    df = pd.read_csv(fname, sep="\t", header=None, dtype=str, keep_default_na=False)
+    names, df = df.iloc[0], df.iloc[1:]
+    found = [re.search(r"^[^0-9]*([0-9]+(\.[0-9]+)?)", name) for name in names[1:]]
     if not all(found):
         sys.exit("Every column after the first needs a sampling time in its name, e.g. ZT4_REP1")
     column_times = np.array([float(m.group(1)) for m in found])
